@@ -41,6 +41,8 @@ import './add_video_modal';
 import type {AddVideoModal} from './add_video_modal';
 import './help_modal';
 import type {HelpModal} from './help_modal';
+import './about_modal';
+import type {AboutModal} from './about_modal';
 import './video_controls';
 import type {VideoControls} from './video_controls';
 import './video_player';
@@ -512,6 +514,12 @@ export class MainPage extends LitElement {
         appState.set('statusMessage', 'Moved to text editing area');
         this.moveToTextArea();
       },
+      'PLAY_CURRENT_SEGMENT': () => {
+        this.controller.playCurrentSegment(
+          this.adTextArea?.value || appState.get('editorScriptText') || '',
+          this.adTextArea?.getLineNumber() || appState.get('editorCursorLine') || 1,
+        );
+      },
       'REGENERATE_AD_SCRIPT': () => {
         void this.controller.generateAd();
       },
@@ -840,6 +848,7 @@ export class MainPage extends LitElement {
 
           <settings-modal></settings-modal>
           <help-modal></help-modal>
+          <about-modal></about-modal>
         </div>
 
         <div

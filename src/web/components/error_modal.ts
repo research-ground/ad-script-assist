@@ -281,6 +281,12 @@ export class ErrorModal extends LitElement {
     this.finish('dismiss');
   }
 
+  private handleBackdropClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) {
+      this.finish('dismiss');
+    }
+  }
+
   override render() {
     const describedBy = this.details
       ? 'error-dialog-summary error-dialog-details'
@@ -292,7 +298,8 @@ export class ErrorModal extends LitElement {
         aria-modal="true"
         aria-labelledby="error-dialog-title"
         aria-describedby=${describedBy}
-        @cancel=${this.handleDialogCancel}>
+        @cancel=${this.handleDialogCancel}
+        @click=${this.handleBackdropClick}>
         <div class="container">
           <div class="header">
             <div class="header-title-row">

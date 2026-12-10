@@ -444,12 +444,19 @@ export class AddVideoModal extends LitElement {
     });
   }
 
+  private handleBackdropClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) {
+      this.close();
+    }
+  }
+
   render() {
     return html`
       <dialog
         aria-labelledby="add-video-title"
         aria-describedby="add-video-intro"
-        @cancel=${this.handleDialogCancel}>
+        @cancel=${this.handleDialogCancel}
+        @click=${this.handleBackdropClick}>
         <div class="modal">
           <div class="header">
             <h2 id="add-video-title">Add Video</h2>

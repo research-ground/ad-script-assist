@@ -657,6 +657,148 @@ export class AppController {
     appState.set('statusMessage', 'Jumped to beginning of video.');
   }
 
+  /**
+   * Finds the WebVTT cue corresponding to a 1-based cursor line in the script
+   * editor, or falls back to the segment active at the current video timestamp.
+   */
+  public findSegmentAtLine(
+    scriptText: string,
+    lineNumber: number,
+  ): {segment?: AdSegment; script: string} | null {
+    const segments = appState.get('adSegments') || [];
+    if (scriptText && lineNumber >= 1) {
+      const lines = scriptText.split('\n');
+      let cueIndex = 0;
+      let i = 0;
+      while (i < lines.length) {
+        // Skip blank lines between blocks
+        if (lines[i].trim() === '') {
+          i++;
+          continue;
+        }
+        const blockStart = i;
+        while (i < lines.length && lines[i].trim() !== '') {
+          i++;
+        }
+        const blockEnd = i - 1; // inclusive, 0-based
+        const blockLines = lines.slice(blockStart, blockEnd + 1);
+
+        // Identify whether this block is a valid cue (matches AdScriptParser.parse)
+        let timeLine = blockLines[0];
+        let scriptLinesOffset = 1;
+        if (
+          !timeLine.includes('-->') &&
+          blockLines.length > 1 &&
+          blockLines[1].includes('-->')
+        ) {
+          timeLine = blockLines[1];
+          scriptLinesOffset = 2;
+        }
+
+        if (timeLine.includes('-->')) {
+          const [startStr, endStr] = timeLine.split('-->');
+          const startTime = this.adParser.parseTimestamp(startStr || '');
+          const endTime = this.adParser.parseTimestamp(endStr || '');
+          if (!isNaN(startTime) && !isNaN(endTime)) {
+            const blockScript =
+              blockLines.length > scriptLinesOffset
+                ? blockLines.slice(scriptLinesOffset).join(' ').trim()
+                : '';
+            const cursorIdx = lineNumber - 1;
+            if (cursorIdx >= blockStart && cursorIdx <= blockEnd) {
+              const matched =
+                segments[cueIndex] &&
+                segments[cueIndex].script.trim() === blockScript
+                  ? segments[cueIndex]
+                  : segments.find(
+                      (s) =>
+                        s.startTime === startTime &&
+                        s.endTime === endTime &&
+                        s.script.trim() === blockScript,
+                    );
+              return {segment: matched, script: blockScript};
+            }
+            cueIndex++;
+          }
+        }
+      }
+    }
+
+    // Fallback: segment active at the current video playback time
+    const player = appState.get('videoPlayerApi');
+    const currentTime = player ? player.currentTime : appState.get('currentTime') || 0;
+    const activeSeg = segments.find(
+      (s) =>
+        s.script.trim().length > 0 &&
+        currentTime >= s.startTime &&
+        currentTime < s.endTime,
+    );
+    if (activeSeg) {
+      return {segment: activeSeg, script: activeSeg.script.trim()};
+    }
+
+    return null;
+  }
+
+  /**
+   * Plays TTS audio for the AD segment at the current editor line (or active
+   * video timestamp). Uses pre-rendered TTS audio when available, falling back
+   * to the browser Web Speech API otherwise.
+   */
+  public playCurrentSegment(scriptText: string, lineNumber: number) {
+    const found = this.findSegmentAtLine(scriptText, lineNumber);
+    if (!found || !found.script) {
+      appState.set('statusMessage', 'No audio description segment at current line.');
+      return;
+    }
+
+    this.stopSegmentPlayback();
+
+    const {segment, script} = found;
+    const previewLabel =
+      script.length > 80 ? `${script.slice(0, 77)}...` : script;
+
+    const speakWithWebSpeech = () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(script);
+        utterance.lang = appState.get('ttsLanguage') || 'en-US';
+        this.isWebSpeechActive = true;
+        utterance.onend = () => {
+          this.isWebSpeechActive = false;
+        };
+        utterance.onerror = () => {
+          this.isWebSpeechActive = false;
+        };
+        window.speechSynthesis.speak(utterance);
+        appState.set('statusMessage', `Playing segment: ${previewLabel}`);
+      } else {
+        appState.set('statusMessage', 'Speech synthesis is not available.');
+      }
+    };
+
+    if (segment && typeof segment.audioData === 'string' && segment.audioData.length > 0) {
+      const audio = new Audio(segment.audioData);
+      const release = () => {
+        this.segmentAudios.delete(audio);
+      };
+      audio.onended = release;
+      audio.onerror = () => {
+        release();
+        speakWithWebSpeech();
+      };
+      this.segmentAudios.add(audio);
+      appState.set('statusMessage', `Playing segment: ${previewLabel}`);
+      void audio.play().catch(() => {
+        release();
+        speakWithWebSpeech();
+      });
+      return;
+    }
+
+    speakWithWebSpeech();
+  }
+
   public async clearVideoData() {
     const videoId = appState.get('currentVideoId');
     if (!videoId) return;
@@ -1078,6 +1220,14 @@ export class AppController {
 
   public closeHelp() {
     appState.set('isHelpModalOpen', false);
+  }
+
+  public openAbout() {
+    appState.set('isAboutModalOpen', true);
+  }
+
+  public closeAbout() {
+    appState.set('isAboutModalOpen', false);
   }
 
   public openAddVideo() {

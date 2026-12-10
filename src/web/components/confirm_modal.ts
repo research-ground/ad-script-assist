@@ -169,9 +169,15 @@ export class ConfirmModal extends LitElement {
     this.handleCancel();
   }
 
+  private handleBackdropClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) {
+      this.handleCancel();
+    }
+  }
+
   override render() {
     return html`
-      <dialog @cancel=${this.handleDialogCancel} aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <dialog @cancel=${this.handleDialogCancel} @click=${this.handleBackdropClick} aria-labelledby="dialog-title" aria-describedby="dialog-description">
         <div class="container">
           <div class="header">
             <h1 id="dialog-title">${this.modalTitle}</h1>

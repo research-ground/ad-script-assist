@@ -193,12 +193,6 @@ export class TopBar extends LitElement {
       letter-spacing: 0.02em;
     }
 
-    .info-icon {
-      color: var(--secondary-text, #5f6368);
-      font-size: 16px;
-      cursor: help;
-    }
-
     .action-group {
       display: flex;
       align-items: center;
@@ -310,12 +304,6 @@ export class TopBar extends LitElement {
         <div class="title-group">
           <span class="material-icons logo-icon" aria-hidden="true">movie_edit</span>
           <h1>AD Script Assist</h1>
-          <span
-            class="info-icon"
-            role="img"
-            aria-label="About AD Script Assist: Create, edit, and synthesize Audio Description scripts for videos."
-            title="Create, edit, and synthesize Audio Description scripts for videos."
-          ><span class="material-icons" aria-hidden="true">info_outline</span></span>
         </div>
         
         <div class="action-group">
@@ -398,6 +386,11 @@ export class TopBar extends LitElement {
           <button @click=${() => this.controller.openHelp()} aria-label="Help" aria-haspopup="dialog">
             <span class="material-icons" aria-hidden="true">help_outline</span>
             Help
+          </button>
+
+          <button @click=${() => this.controller.openAbout()} aria-label="About" aria-haspopup="dialog">
+            <span class="material-icons" aria-hidden="true">info_outline</span>
+            About
           </button>
         </div>
       </div>

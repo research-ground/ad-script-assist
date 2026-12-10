@@ -773,6 +773,12 @@ export class SettingsModal extends LitElement {
     `;
   }
 
+  private handleBackdropClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) {
+      this.close();
+    }
+  }
+
   override render() {
     const defaultAgentModel =
       appState.get('defaultAgentModel') || DEFAULT_AGENT_MODEL;
@@ -784,7 +790,10 @@ export class SettingsModal extends LitElement {
       appState.get('defaultOpenaiTtsModel') || DEFAULT_OPENAI_TTS_MODEL;
 
     return html`
-      <dialog aria-labelledby="settings-title" @cancel=${this.handleDialogCancel}>
+      <dialog
+        aria-labelledby="settings-title"
+        @cancel=${this.handleDialogCancel}
+        @click=${this.handleBackdropClick}>
         <button
           type="button"
           class="close-button"

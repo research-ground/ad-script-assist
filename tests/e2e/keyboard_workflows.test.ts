@@ -650,6 +650,11 @@ test('Workflow 6: Keyboard focus test (YT + Gemini only) (Keyboard navigation)',
     console.log('6. Play current segment via ctrl+o');
     await pressHotkey(page, 'o');
     await new Promise(r => setTimeout(r, 500));
+    const ctrlOStatus = await page.evaluate(() => (window as any).appState.get('statusMessage'));
+    assert.ok(
+      typeof ctrlOStatus === 'string' && ctrlOStatus.startsWith('Playing segment:'),
+      `Expected ctrl+o to play the current segment, got status: ${ctrlOStatus}`,
+    );
 
     console.log('7. Start/Stop Video with Hotkey and verify focus stays in editor');
     await pressHotkey(page, '1'); // start play

@@ -187,12 +187,19 @@ export class HelpModal extends LitElement {
     this.close();
   }
 
+  private handleBackdropClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) {
+      this.close();
+    }
+  }
+
   override render() {
     return html`
       <dialog
         aria-labelledby="help-title"
         aria-describedby="help-description"
-        @cancel=${this.handleDialogCancel}>
+        @cancel=${this.handleDialogCancel}
+        @click=${this.handleBackdropClick}>
         <div class="container">
           <div class="header">
             <h1 id="help-title">Help</h1>
@@ -222,8 +229,12 @@ export class HelpModal extends LitElement {
                 <tr><td>Forward 5 seconds</td><td><code>Ctrl+3</code></td></tr>
                 <tr><td>Focus AI Chat input</td><td><code>Ctrl+4</code></td></tr>
                 <tr><td>Focus AD Script Editor</td><td><code>Ctrl+5</code></td></tr>
+                <tr><td>Play audio for current segment</td><td><code>Ctrl+O</code></td></tr>
                 <tr><td>Generate AD script</td><td><code>Ctrl+M</code></td></tr>
+                <tr><td>Export audio description track (.wav)</td><td><code>Ctrl+9</code></td></tr>
                 <tr><td>Read current line number</td><td><code>Ctrl+L</code></td></tr>
+                <tr><td>Describe high-level summary of video</td><td><code>Ctrl+/</code></td></tr>
+                <tr><td>Clear current video and data</td><td><code>Ctrl+0</code></td></tr>
               </tbody>
             </table>
           </div>

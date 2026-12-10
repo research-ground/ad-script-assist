@@ -56,6 +56,14 @@ async function runPanelsTest(page: Page, useKeyboard: boolean) {
   console.log('✅ Help Modal opened');
   await activate('main-page >>> help-modal >>> .close-button');
   console.log('✅ Help Modal closed');
+
+  // About Modal
+  console.log('Opening About Modal...');
+  await activate('main-page >>> top-bar >>> button[aria-label="About"]');
+  await page.waitForSelector('main-page >>> about-modal >>> dialog[open]', { visible: true, timeout: 5000 });
+  console.log('✅ About Modal opened');
+  await activate('main-page >>> about-modal >>> .close-button');
+  console.log('✅ About Modal closed');
 }
 
 test('UI Panels Work (Mouse)', async () => {

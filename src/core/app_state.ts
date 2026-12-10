@@ -55,6 +55,7 @@ export interface AppState {
   // Modal visibility states
   isSettingsModalOpen: boolean;
   isHelpModalOpen: boolean;
+  isAboutModalOpen: boolean;
   isAddVideoModalOpen: boolean;
 
   // Computed Action States
@@ -188,6 +189,7 @@ class AppStateManager {
 
     isSettingsModalOpen: false,
     isHelpModalOpen: false,
+    isAboutModalOpen: false,
     isAddVideoModalOpen: false,
 
     isPlayEnabled: false,
